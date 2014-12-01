@@ -59,4 +59,4 @@ Two demo projects are installed:
 * PCS: a mobile system workload simulator, develope according to this paper;
 * Phold: a synthetic benchmark for the platform.
 
-For further and deeper information on usage, please see [[User Guide]]
+For further and deeper information on usage, please see [[Usage Guide]]
