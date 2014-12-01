@@ -87,8 +87,8 @@ In this minimal example, one single event is specified, and a state structure co
                 break;
         }
     }
-    bool OnGVT(int me, void âˆ—snapshot) {
-        if (snapshotâˆ’>events_executed < TOTAL_NUMBER_OF_EVENTS)
+    bool OnGVT(int me, void *snapshot) {
+        if (snapshotâ->events_executed < TOTAL_NUMBER_OF_EVENTS)
                 return false;
         return true;
     }
