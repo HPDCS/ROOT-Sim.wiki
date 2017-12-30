@@ -59,7 +59,7 @@ arise about the performance and the scalability of this approach.
 
 [[pdes-arch]]
 .Parallel Discrete Event Simulator Classical Architecture
-image::pdes.svg[Parallel Discrete Event Simulator Classical Architecture]
+image::images/pdes.svg[Parallel Discrete Event Simulator Classical Architecture]
 
 Provided that LPs do not share any portion of the simulation state, a
 classical (distributed) PDES simulation kernel’s architecture is shown
@@ -88,7 +88,7 @@ new paradigm is shown in <<pdes-arch-mt>>.
 
 [[pdes-arch-mt]]
 .Parallel Discrete Event Simulator Multithread Architecture
-image::pdes-mt.svg[Parallel Discrete Event Simulator Multithread Architecture]
+image::images/pdes-mt.svg[Parallel Discrete Event Simulator Multithread Architecture]
 
 By the picture, we can see that this new modern architecture has less
 kernel instances deployed on a single machine (that can be,

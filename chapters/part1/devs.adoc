@@ -136,7 +136,7 @@ sent out.
 
 [[DEVS-Sample]]
 .Sample DEVS model: Producer/Consumer
-image::devs-sample.svg[Sample DEVS model: Producer/Consumer]
+image::images/devs-sample.svg[Sample DEVS model: Producer/Consumer]
 
 The goal of this simulation model is to interconnect two sub-models
 (namely, the producer and the consumer) into a larger simulation model.

@@ -39,7 +39,7 @@ simulation kernel instance.
 
 [[causality-violation]]
 .Event Causality Violation
-image::causality-violation.svg[Event Causality Violation]
+image::images/causality-violation.svg[Event Causality Violation]
 
 The problem which we have spotted in <<causality-violation>> is
 related to the parallel/distributed nature of PDES. This problem, which

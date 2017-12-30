@@ -17,12 +17,10 @@
 :numbered:
 :icons: font
 :icon-set: fi
-:imagesdir: {docdir}/images
+:imagesdir: {docdir}/
 :source-language: c
 :source-highlighter: pygments
 :pygments-style: xcode
-:codedir: {docdir}/code
-:datadir: {docdir}/data
 :experimental:
 :stem: latexmath
 :hide-uri-scheme:

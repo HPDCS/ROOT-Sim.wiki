@@ -42,7 +42,7 @@ known as the _rollback operation_, is depicted in Figure <<rollback>>.
 
 [[rollback]]
 .Rollback Operation
-image::rollback.svg[Rollback Operation]
+image::images/rollback.svg[Rollback Operation]
 
 In the example provided by the picture we see that the rollback
 operation involves an additional problem. In particular,
