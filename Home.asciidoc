@@ -6,10 +6,6 @@ platform transparently supports all the mechanisms associated with
 parallelization (e.g., mapping of simulation objects on different kernel
 instances) and optimistic synchronization (e.g., state recoverability).
 
-TIP: aaaa
-
-NOTE: bbbb
-
 The programming model supported by ROOT-Sim allows the simulation-model
 developer to use a simple application-callback function named
 `ProcessEvent()` as the event handler, whose parameters determine which
