@@ -1,0 +1,328 @@
+Simulation is an attractive and well consolidated methodology to study
+real world phenomenon. The application fields are very wide, spanning from more
+phisical scenarios, like biological simulations or methereological ones, to more
+business-oriented scenarios, like financial previsions or best system
+configuration selection. The last one consists in using simulation as a tool in support
+of decision making, allowing taking a decision depending on the simulation
+output. Often decision making simulation needs to face with hard timing
+constraints thus requiring real-time systems. To implement systems
+exhibiting a faster than real-time behaviour,
+High Performance Simulation is used.
+
+High Performance Simulation consists in the usage of parallel computation
+to achieve simulation. The advantages can be derived by a high performance
+simulation are various:
+
+* Problem feasibility is broadened: they became tractable very complex
+  or large models that would require high resources, in terms of both
+  computational power and / or memory size;
+* Simulation accuracy is maximized: a problem can be studied with a
+  higher level of detail thanks to the higher resources available, thus
+  producing results more accurated;
+* Timeliness of results can be ensured: simulation results can be produced
+  within bounded times. It is important in all those scenario where sim
+  simulation output must be produced with real-time constraints, e.g., if the
+  simulation is used as a decision-making tool to reconfigure a real system.
+
+Simulation is a powerful technique to represent the evolution of
+real-world phenomena or systems over time. It has been extensively used
+in different research fields (from medicine to biology, to economy, and
+to disaster rescue) to study the behaviour of complex systems during
+their evolution (_symbiotic simulation_) or before their actual
+realization (_what-if analysis_).
+
+A traditional way to achieve high performance simulations is the
+employment of Parallel Discrete Event Simulation (PDES) techniques,
+which are based on the partitioning of the simulation model into Logical
+Processes (LPs) that can execute events in parallel on different CPUs
+and/or different CPU cores, and rely on synchronization mechanisms to
+achieve causally consistent execution of simulation events. As it is
+well recognized, the optimistic synchronization approach, namely the
+Time Warp protocol, which is based on rollback for recovering possible
+timestamp-order violations due to the absence of block-until-safe
+policies for event processing, is likely to favour speedup in general
+application/ architectural contexts.
+
+However, the optimistic PDES paradigm implicitly relies on a programming
+model that shifts from traditional sequential-style programming, given
+that there is no notion of global address space (fully accessible while
+processing events at any LP). Furthermore, there is the underlying
+assumption that the code associated with event handlers cannot execute
+unrecoverable operations given their speculative processing nature.
+Nevertheless, even though no unrecoverable action is ever executed by
+event handlers, a means to actually undo the action if requested needs
+to be devised and implemented within the software stack.
+
+On the other hand, sequential-style programming is an easy paradigm for
+the development of simulation code, given that it does not require the
+programmer to reason about memory partitioning (and therefore message
+passing) and speculative (concurrent) processing of the application.
+
+In this thesis, we present methodological and technical innovations
+which will show how it is possible, by developing innovative runtime
+mechanisms, to allow a programmer to implement his simulation model in a
+fully sequential way, and have the underlying simulation framework to
+execute it in parallel according to speculative processing techniques.
+Some of the approaches we provide show applicability in either shared-
+or distributed-memory systems, while others will be specifically
+tailored to multi/many-core architectures.
+
+We will clearly show, during the development of these supports, what is
+the effect on performance of these solutions, which will nevertheless be
+negligible, allowing a fruitful exploitation of the available computing
+power. In the end, we will highlight which are the clear benefits on the
+programming model that the model developer will experience by relying on
+these innovative solutions.
+
+
+
+[[introduction]]
+= Introduction
+
+Over the past 45 years, the total number of transistors available on a
+microchip has doubled every 18–24 months, a trend which is known as
+_Moore’s law_ . This yielded a proportional increase in a single
+processor’s clock speed which, in the past decades, was bringing an
+enhancement in the computing speed which researchers, developers and
+users were receiving for free, whenever they were upgrading their
+hardware. Improvements in algorithms and/or code optimizations were not
+strict requirements to be pursued, because--as the time was passing
+by--the software was just working more and more efficiently.
+
+Nowadays, while we are transitioning from petascale to exascale systems,
+we are facing new challenging issues. In fact, even though the previous
+transition (from terascale to petascale) could directly benefit from the
+aforementioned implications of Moore’s law, we are now hitting limits
+imposed by fundamental physics, as shown by the _dynamic power equation_:
+
+[latexmath]
+++++
+P = ACV^2f
+++++
+
+where latexmath:[$P$] is the power consumption,
+latexmath:[$A$] is the activity factor (i.e., the fraction of the
+circuit that is switching), latexmath:[$C$] is the switched capacitance,
+latexmath:[$V$] is the supply voltage, and latexmath:[$f$] is the
+operating frequency.
+
+Historically, MOSFET technology was able to scale because, while
+increasing the total number of transistors per chip, it was decreasing
+their size and capacitance. At the same time, an increase in the overall
+frequency was counter-balanced by a decrease in the supply voltage. This
+process, known as _Dennard scaling_ , was actually the electrical basis
+for Moore’s law.
+
+[[img-moore]]
+.CPU Specifications Trend
+image::moore.svg[CPU Specification Trend]
+
+
+In <<img-moore>> we see the trend of off-the-shelf processing units
+during the last 45 years. Moore’s law’s effect is clearly visible in the
+first part, as the number of transistors in a CPU keeps doubling, and
+the frequency follows the same trend. Yet, around year 2003 something
+happened: Although the number of transistors presents the same trend,
+clock speed increase has stalled. This is connected to the fact that
+switching noise in the circuits poses a limit to supply voltage
+decrease, and current leakage (due to the extremely small size of
+transistors) causes the chip to heat up, requiring a flattening in the
+clock frequency to keep the Dynamic Power Equation in balance. In
+fact, 130 W of power consumption in a processor is considered an upper
+bound, the so-called _clock-frequency wall_ : an increase in the clock
+frequency would create an unacceptable power consumption.
+
+The industry has therefore approached physical limits in the computing
+power of a single processing unit, although the number of transistors
+per area unit is still increasing. Nevertheless, the demand for
+continued improvements in computing speed is still there, and this is
+driving hardware manufacturers to switch to the multicore technology,
+where chips with multiple processing units are being produced.
+
+While it is interesting to note that Moore’s law is still present (as
+it’s now describing the number of cores in a multicore CPU ), it’s
+important to emphasize that this fairly new technology paves the way to
+a massive usage of concurrent programming, and requires at the same time
+a global rethinking of the mechanisms and methodology used to build up
+parallel applications. The naïve approach to parallel programming sees
+the user simply partitioning her code and making it run on different
+processing unit instances (let them be cores or parallel CPUs). What the
+user may expect is that, like in the past years, doubling the computing
+power (which today means doubling the amount of CPUs/CPU cores)
+consequently produces a proportional increase in the speed. This
+scenario is shown in <<expected-scale-up>>.
+
+[[expected-scale-up]]
+.Expected Scale Up
+image::speedup-1.svg[Expected Scale Up]
+
+Unfortunately, this is not the real scale up: To ensure correctness of
+the result, a program cannot freely execute any instruction in parallel.
+In particular, every concurrent access to objects not being serialized
+by any underlying layer (e.g., memory accesses) might produce unexpected
+(inconsistent) results. To avoid this, several techniques have been
+proposed, the simplest of which is the _locking_ primitive, which
+enables one instance of the parallel program to read or modify data only
+if no-one else is performing the same action at the same time. As
+presented in <<real-scale-up>>, this produces a reduced
+performance increase, because many computing resources are burnt in
+locking operations to produce consistent results.
+
+[[real-scale-up]]
+.Actual Scale Up
+image::speedup-2.svg[Actual Scale Up]
+
+There is a (theoretical) maximum speedup that a program being
+parallelized can reach. This is stated by _Amdahl’s Law_ : Every program
+has some fraction of its code (namely latexmath:[$P$]) which can be run
+in parallel, since in that portion there is no conflict on data
+accesses. In the optimal case, given that we have latexmath:[$S$]
+processing units which can run the program in parallel, the maximum
+achievable speedup for the entire program is:
+
+[latexmath]
+++++
+S_{max} = \frac{1}{(1 - P) + \frac{P}{S}}
+++++
+
+[[amdhal-law]]
+.Amdahl's Law
+image::amdahl.svg[Amdahl's Law]
+
+Usually, factor latexmath:[$S$] is lower than the number of available
+processing units which can concurrently run the program, because of
+secondary effects and inter-process communication . As shown in
+<<amdhal-law>>, if 80% of the program is parallelizable and
+latexmath:[$S$] is equal to the number of processors, then the maximum
+achievable speedup is:
+
+[latexmath]
+++++
+\lim_{S \to +\infty} S_{max} = \frac{1}{1 - 0.80} = 5.
+++++
+
+Therefore, no matter how many processors are used, this program can
+never run more than five times faster.
+
+The maximum theoretical speedup is anyway extremely difficult to reach.
+In fact, data accesses must be synchronized, and in order to efficiently
+do so, a common approach is to reduce the amount of synchronization
+points by decomposing the parallel tasks and by dividing the global set
+of data structures, so that the so-defined subtasks and subportions of
+data structures can be mapped onto the different processing units. This
+approach, often referred to as _data separation_, is recognized as an
+efficient way of designing parallel application, but it’s not
+necessarily applicable to any sequential program. In any case, this
+methodology shows us that, in order to have an efficient parallel
+program, it is important to reduce synchronization points and therefore
+find the maximum value of latexmath:[$P$]. In recent years,
+_non-blocking algorithms_ have exacerbated this approach by creating
+extremely fine-grained synchronization points, by relying on atomic
+operations (like, e.g., compare-and-swap or load-link/store-conditional)
+provided by underlying hardware architectures. This way of designing
+parallel applications produces hardly understandable code, showing us
+that the most efficient serial algorithm is hardly the most efficient
+parallel algorithm, and yet the efficient parallel one is usually less
+comprehensible by humans.
+
+Writing an efficient parallel application is time- and money-consuming,
+and requires skills which are prerogatives of a restricted set of
+experts. Yet, the need for parallel application is very compelling
+nowadays. It is therefore necessary to provide a methodology which is
+accessible to the masses. This is a very hot topic, and the academic
+community is pushing a lot towards the definition of new synchronization
+schemes, allowing the easy development of concurrent application. For
+example, a promising approach is Transactional Memory , which tries to
+alleviate the burden of implementing synchronization schemes by relying
+on the notion of _transaction_, and have both hardware and software
+incarnations .
+
+In this complex, unprecedented, quickly-evolving, and challenging
+scenario, a very interesting and important role is played by
+_simulation_. On the one hand, simulation is interesting because it
+offers a problem domain which often contains a high amount of
+parallelism to be exploited (thus, giving us the possibility to find a
+value of latexmath:[$P$] which is not minimal). On the other hand, the
+need for high-performance parallel simulation is extremely clear, as
+number-crunching applications require to process models which are
+continuously growing in both the number of parameters, and the size of
+the datasets. Additionally, there is a high demand for fast simulations,
+in order to make them applicable in context where timely production of
+simulation-outputs is critical for decision making, like e.g. _symbiotic
+systems_ and _what-if analysis_ . Furthermore, scientists approaching
+simulation are not necessarily computer scientists, as a large part of
+the models come from, e.g., the biology, medical, telecommunication,
+military, physics, economics, and business-oriented processes fields,
+just to mention a few. It is therefore a perfect context where to
+develop methodologies and frameworks to bridge the gap between the need
+for efficient parallelism exploitation, and the complexity of developing
+such an efficient application.
+
+The goal of this thesis is to explore the simulation research field to
+provide methodological and technical solutions towards the generation of
+efficient parallel simulation models from sequential ones. In
+particular, a simple-yet-powerful programming paradigm oriented at the
+development of simulation models—namely _Discrete Event Simulation_
+(DES)—will be analysed: Some of its intrinsic properties will be
+selected to show how they can be directly exploited to support
+concurrent execution of simulation models. Others will be coupled with
+runtime supports in order to make them suitable for the automatic
+generation of parallel simulation models, from traditional (sequential)
+ones.
+
+A central point of this thesis is to provide the reader with solutions
+which will enforce _transparency_, in the sense that (i) no
+modifications will be made by the application-model writer to the
+original (sequential) code to make it run in parallel, and (ii) common
+services for supporting efficient parallel simulation will be provided
+via means of specifically-targeted subsystems, allowing an experienced
+programmer to fully exploit the power of parallel simulations avoiding
+the burden to manually fine tune its code. In the end, this will
+increase the productivity of both categories of programmers, resulting
+(at the same time) in a faster development and a reduced execution time
+of simulation models, giving the opportunity to concentrate more on the
+actual model definition, and to cut the expenses related to model
+development and parallelization. Whether multicore computing is a choice
+or a need, this thesis’ results can provide the end user with supports
+that allow her to benefit from new-generation parallel computing
+architectures, with a much lower effort.
+
+
+
+= Discrete Event Simulation
+
+The research context into which this thesis is plunged is _simulation_,
+which (from the Latin _simulare_, to ``fake'' or to ``replicate'') is
+the imitation of a real-world process’ or system’s operation over time.
+In particular, we focus on Discrete Event Simulation (DES), which is a
+simulation methodology expressing the behaviour of a given system using
+a sequence of _discrete_ events during time. Events can only occur at a
+particular time instant, and they produce a change in the _simulation
+state_ of the system .
+
+An event is said to be discrete because its duration is _impulsive_
+(i.e., the time associated with its beginning corresponds to the time
+associated with its ending). Therefore, between two consecutive events
+the simulation state does not change, and the _simulation time_ ``hops''
+from one time instant to another. In particular, the simulation time
+advances according to the _timestamp_ of each event that ``happens''
+during the simulation.
+
+This approach to simulation is therefore clearly different from
+_continuous simulation_, where the evolution of the simulation state
+(and therefore of the system) continuously tracks the system’s response
+over time according to a set of equations, typically involving
+differential equations.
+
+There are two main approaches which can be used to shape DES, one
+consisting in a _formalism_ for modelling and analysis of discrete-event
+systems, and one consisting in a set of systemic tools and methodologies
+to support the actual execution of a simulation model. In this chapter,
+both ways of addressing DES will be presented, showing the respective
+strengths and weakness. The original DES approach will later be
+transferred to parallel architectures, introducing the Parallel Discrete
+Event Simulation (PDES) methodology, which will be used throughout this
+thesis to build the automatic parallelization of simulation models
+technique. Finally, the results achieved within this thesis will be
+presented, pointing to the specific chapters which will address them.
+

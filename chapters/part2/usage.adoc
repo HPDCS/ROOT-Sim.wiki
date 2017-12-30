@@ -1,0 +1,57 @@
+= Usage Guide
+
+ROOT-Sim can be run in three different ways: thorught its internal
+interactive shell, using configuration scripts, and via the command
+line. These three modes are discussed in details here.
+
+
+== Basic Runtime Parameters
+
+ROOT-Sim has the need to know which subsystem the user wants to activate
+when simulatin a model, and how to configure some internal parameters.
+
+In particular, when you enter the interactive shell, you will find some
+presets for fundamental configuration variables. Their meaning and their
+defaults are explained below:
+
+* `np`: The number of Simulation Kernels to be run, that is the total
+number of instances of the simulator running concurrently on the same
+simulation model. The legal range is from 1 to max number of available
+cores, the default is 2.
+* `gvt`: The time period to wait before a new GVT calculation is
+performed (in msec). The lega range is [500, 5000], the default is 1000.
+* `gvt_snapshot_cycles`: Number of consecutive GVT calculations before
+rebuilding a state for temination check. There is no limit on this
+value, provided that it is non-negative. The default is 2. Consider
+that, the higher is this number, the longer the user might wait before
+the simulator notices that the simulation can be stopped. scheduler:
+Scheduling algorithm. Valid values are: \{stf, star}. The default is
+stf. For further information on supported scheduling algorithms, see
+Scheduler
+* `ckpt`: State Saving mode. Determines the policy according to which
+ROOT-Sim takes snapshots of the simulation states. Legal values are:
+\{copy, periodic}, the default is periodic. For further information on
+the checkpointing subsystem, see state-manager
+* `period`: Checkpointing interval. If periodi is selected as State
+Saving mode, this tells how many events should pass before a snapshot is
+taken. Legal values are in the range [1, 40], the default is 10. ——> *
+* `snapsho`t: Type of snapshot. Tells how ROOT-Sim will take a snapshot.
+Legal values are \{full, incremental, autonomic}, the default is full.
+For further information see
+* `ckpt_mode`: Checkpointing mode. Legal values are \{synch,
+semi_synch}, the default is synch ——> *
+* `cktrm_mode`: CCGS manager. Tells how termination predicate check
+should be performed. Legal values are \{incremental, standard}, the
+default is standard. For further information see
+* `nprc`: Number of logical processes simulated. Legal values are in the
+range [1, 8192], the default is 1024.
+* `debug`: Debugging flag. If it’s set to 0, a normal execution is run.
+If it’s set to 1, after having initialized the platfom, ROOT-Sim enters
+an infinite loop, waiting for the user to attach to it using gdb. The
+default value is 0.
+
+Note that ROOT-Sim’s policy is that if a configuration variable is
+found, which does not belong to its internal configuration, it is passed
+to the application level software as a payload to the INIT event,
+
+== ROOT-Sim through the command line

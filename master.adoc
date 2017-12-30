@@ -1,0 +1,155 @@
+:author: Alessandro Pellegrini
+:revdate: {docdate}
+:revnumber: 1.0
+:email:  pellegrini@diag.uniroma1.it
+:copyright: CC-BY-SA 3.0
+:doctype: book
+:doctitle: The ROme OpTimistic Simulator: Modern High-Performance Simulation
+:producer: Alessandro Pellegrini
+:creator: Alessandro Pellegrini
+:keywords: ROOT-Sim, Programming Model, Internals, Simulation, PDES, DEVS
+:front-cover-image: images/cover.png
+:title-logo-image: image:logo.svg[Logo,100,100]
+:lang: en
+:toc: left
+:toclevels: 2
+:sectnumlevels: 3
+:numbered:
+:icons: font
+:icon-set: fi
+:imagesdir: {docdir}/images
+:source-language: c
+:source-highlighter: pygments
+:pygments-style: xcode
+:codedir: {docdir}/code
+:datadir: {docdir}/data
+:experimental:
+:stem: latexmath
+:hide-uri-scheme:
+:chapter-label:
+:appendix-caption: Appendix
+:xrefstyle: short
+
+ifdef::backend-html5[]
+:data-uri:
+:mathematical-format: svg
+:mathematical-ppi: 300
+endif::[]
+
+ifdef::backend-pdf[]
+:media: prepress
+:pdf-stylesdir: _resources/pdfstyles
+:pdf-style: default
+:mathematical-format: svg
+endif::[]
+
+ifdef::backend-epub3[]
+:imagesdir: images
+:epub3-stylesdir: _resources/epubstyles
+:ebook-validate:
+:mathematical-format: svg
+:mathematical-ppi: 300
+endif::[]
+
+////
+Do not use ":pygments-css: class" in the block above, as this blocks
+the generation and/or display of highlighted code in EPUB output.
+Also, the ":pygments-style: xcode" is required, since by default the
+EPUB generation uses the "bw" style (i.e., black and white.)
+////
+
+= {doctitle}
+
+:sectnums!:
+
+include::chapters/colophon.adoc[]
+
+// Abstract and Dedication MUST have a level-0 heading in EPUB and Kindle
+// but level-1 in PDF and HTML
+ifndef::backend-epub3[:leveloffset: +1]
+
+include::chapters/dedication.adoc[]
+
+ifndef::backend-epub3[:leveloffset: -1]
+
+
+
+[preface]
+== Preface
+
+include::Home.adoc[]
+
+:sectnums:
+
+[PDES]
+= Parallel Discrete Event Simulation
+[partintro]
+--
+This is the introduction to the first part of our mud-encrusted journey.
+--
+
+ifndef::backend-epub3[:leveloffset: +1]
+
+include::chapters/part1/hpc-simulation-intro.adoc[]
+include::chapters/part1/devs.adoc[]
+include::chapters/part1/des.adoc[]
+include::chapters/part1/pdes.adoc[]
+include::chapters/part1/synchronization.adoc[]
+include::chapters/part1/synchronization-conservative.adoc[]
+include::chapters/part1/synchronization-optimistic.adoc[]
+include::chapters/part1/critique.adoc[]
+include::chapters/part1/synchronization-hybrid.adoc[]
+include::chapters/part1/pdes-revisited.adoc[]
+
+ifndef::backend-epub3[:leveloffset: -1]
+
+[userguide]
+= User Guide
+[partintro]
+--
+This is the introduction to the first part of our mud-encrusted journey.
+--
+ifndef::backend-epub3[:leveloffset: +1]
+
+include::chapters/part2/installation.adoc[]
+include::chapters/part2/usage.adoc[]
+include::chapters/part2/sample-model.adoc[]
+include::chapters/part2/libraries.adoc[]
+
+ifndef::backend-epub3[:leveloffset: -1]
+
+[internals]
+= Internals
+[partintro]
+--
+This is the introduction to the first part of our mud-encrusted journey.
+--
+
+ifndef::backend-epub3[:leveloffset: +1]
+
+include::chapters/part3/internals.adoc[]
+include::chapters/part3/main-loop.adoc[]
+include::chapters/part3/core-types.adoc[]
+include::chapters/part3/rootsim-cc.adoc[]
+include::chapters/part3/lps.adoc[]
+include::chapters/part3/mm.adoc[]
+include::chapters/part3/scheduler.adoc[]
+include::chapters/part3/state-mgmt.adoc[]
+include::chapters/part3/message-passing.adoc[]
+include::chapters/part3/gvt.adoc[]
+include::chapters/part3/load-sharing.adoc[]
+include::chapters/part3/user-lib.adoc[]
+include::chapters/part3/timestretch.adoc[]
+include::chapters/part3/ecs.adoc[]
+include::chapters/part3/sequential.adoc[]
+include::chapters/part3/coding-guidelines.adoc[]
+
+ifndef::backend-epub3[:leveloffset: -1]
+
+include::chapters/bibliography.adoc[]
+
+ifdef::backend-pdf[]
+[index]
+= Index
+endif::[]
+

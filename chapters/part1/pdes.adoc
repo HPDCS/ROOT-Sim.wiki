@@ -1,0 +1,123 @@
+[[pdes]]
+== Parallel Discrete Event Simulation (PDES)
+
+The research in parallel and distributed simulation began in 1979 with a
+work by Chandy and Misra , and quickly gave birth to Parallel Discrete
+Event Simulation (PDES) , which refers to the execution of a single
+discrete event simulation program on a parallel/distributed system. This
+entails the ``transformation'' of a DES program into a PDES program. Due
+to the separate nature of a DES program into _model_ and _kernel_, as
+described in Section [des], this can be done on the one hand by imposing
+a few restrictions on the model’s definition, and on the other by
+significantly altering the simulation kernel. Of course, the advantage
+of this approach is that the largest part of DES models can be extremely
+easily ported to PDES systems, provided that they respect the
+restrictions.
+
+PDES strongly relies on the notion of Simulation Objects, as described
+in Section [DES-components], which here get the name of Logical
+Processes (LP), to emphasize the similarity with operating systems’
+processes, which (if they do not explicitly request the contrary)
+execute independently of each other and without any shared portion of
+memory. We can generally say that a simulation is composed by
+latexmath:[$N$] LPs, each one uniquely identified by an integer
+numberfootnote:[In case there is the need for a different representation
+of the LPs (e.g., symbolic names), a mapping function can be used to
+transform it into integers.] in the range latexmath:[$[0, N-1]$]. We
+will call them latexmath:[$LP_0, LP_1, \ldots, LP_{N-1}$]. Each LP is
+associated with a _private clock_, which expresses the simulation time
+up to which it has progressed. The value of this private clock will be
+referred to as Local Virtual Time (LVT), emphasizing the fact that
+latexmath:[$LP_i$] and latexmath:[$LP_j$] have reached the different
+(local) ST values latexmath:[$LVT_i \neq LVT_j$].
+
+The most important restriction to the implementation of a simulation
+model regards the usage of _shared variables_. In particular, the model
+programmer is requested to partition the whole simulation state
+latexmath:[$S$] into per-LP subportions of the state latexmath:[$S_i$],
+which must guarantee the following property:
+
+latexmath:[\[\label{eq:pdes-state-separation}
+S = \bigcup_{i=0}^{N-1} S_i \qquad \wedge \qquad S_i \cap S_j = \emptyset, \forall i \neq j\]]
+
+Equation ([eq:pdes-state-separation]) tells us that the partitioning
+into sub-states latexmath:[$S_i$] must not leave out any additional
+portion of the global simulation state, i.e. no global shared variables
+are allowed. Additionally, each LP cannot access any portion of another
+LP’s state during the execution of one event. More specifically,
+inter-LP communication is only allowed via _event exchange_.
+
+The exclusion of global variables is straightforward in some
+applications (like, e.g., queueing network simulations ), but can be
+burdensome in others. For example, in several _war game_ simulations,
+where units move across a terrain and interact with each other only
+seldom (see, e.g., ), the most immediate way to store the simulation
+state is to have a global shared matrix representing the state of each
+terrain grid. Although the grid might be replaced with a set of messages
+being exchanged to retrieve/update the state of a cell, doubts should
+arise about the performance and the scalability of this approach.
+
+[[pdes-arch]]
+.Parallel Discrete Event Simulator Classical Architecture
+image::pdes.svg[Parallel Discrete Event Simulator Classical Architecture]
+
+Provided that LPs do not share any portion of the simulation state, a
+classical (distributed) PDES simulation kernel’s architecture is shown
+in <<pdes-arch>>. Basically, the LPs are mapped to different
+_simulation kernel instances_, which are different user-space processes
+being run on top of a processing unit. Different instances located onto
+different machines are interconnected via a network. Therefore,
+simulation kernel instances hosted by the same machine can communicate
+relying, e.g., on shared memory or inter-process communication
+facilities provided by the underlying operating system, while remote
+instances can rely on the _distributed memory_ paradigm, which is turn
+is built on top of _message passing primitives_, like the message
+Passing Interface (MPI) protocol . Each message (let it be passed via
+shared memory or the network) envelopes one event, so that in literature
+event exchange is often referred to as _message exchange_ as well.
+
+A more recent research trend, which we consider the standard reference
+architecture in this dissertation, is addressing the topic of
+reshuffling the traditional PDES architecture, to realize multithreaded
+simulation kernels . This is a clear response to the architectural trend
+discussed in Section [introduction]: If there current machines are
+mostly multi-core or SMP, then in order to exploit the available
+computing power a new technological paradigm should be enforced.
+Independently of the actual implementation, a general description of the
+new paradigm is shown in <<pdes-arch-mt>>.
+
+[[pdes-arch-mt]]
+.Parallel Discrete Event Simulator Multithread Architecture
+image::pdes-mt.svg[Parallel Discrete Event Simulator Multithread Architecture]
+
+By the picture, we can see that this new modern architecture has less
+kernel instances deployed on a single machine (that can be,
+nevertheless, more than one, as in the classical case) end each kernel
+instance is in charge of managing multiple processing units. To this
+end, kernel instances relies on the _worker thread_ paradigm, where each
+thread implements a main simulation loop (as in the traditional DES
+case) but message (i.e., event) passing between locally hosted LPs can
+be implemented completely in user space, without requiring external
+libraries’s support. This approach, although more complex in the
+implementation, has been proven to be more efficient and scalable with
+respect to the classical PDES implementation .
+
+In this scenario, it is important to define which worker thread is in
+charge of dispatching a specific LP. In fact, having a completely
+symmetric approach, in which every worker thread can execute any LP,
+might affect performance due to locality effects. To this end, the
+concept of _LP binding_ is essential. This concept defines virtual
+temporal windows which define a static coupling between the (locally)
+available LPs and the worker threads. This temporal window can be set to
+the whole simulation (i.e., a _static binding_ is implemented), or can
+be periodically recomputed, in order to, e.g., level the workload on all
+the available worker threads and therefore reduce the rollback
+probability, which in turn enhances the overall performance. This is a
+technique called _load sharing_ (see, again, ), which is different to
+the more traditional _load balancing_. The latter was specifically
+targeting the classical PDES architecture, and in order to reduce the
+rollback probability (due to imbalances in the workload) it supported
+the _migration_ of LPs from one kernel instance to another (see, e.g.,
+). Migrating a LP is a costly operation, as it entails transferring
+(even on the network in case of remote kernel instances) the simulation
+state latexmath:[$S_i$] as well.

@@ -1,0 +1,113 @@
+=== Conservative Synchronization
+
+Historically, conservative synchronization has been the first mechanism
+developed to enforce consistency of PDES systems. As mentioned, the goal
+is to determine, among the events which are present in the event queue
+of one LP, which are _safe_ to be executed. Then, simulation goes on by
+executing (among the safe ones) the event latexmath:[$e_{next}$] which
+has the smallest timestamp .
+
+The first approach, as shown in , forced the model writer to explicitly
+indicate where each LP was communicating with other ones, by
+_statically_ defining communication channels. Therefore, each LP can
+have more than one communication channel, and each one (which can be
+logically seen as a FIFO queue) is associated with a timestamp. The
+timestamp of a queue is either the timestamp of the message at the
+beginning of the queue, or the timestamp of the last executed event if
+the queue is empty.
+
+Each LP selects the queue with the smallest timestamp to get an event to
+process. If the queue with the smallest timestamp is empty, then the
+execution blocks until an event is received into that queue. If queues
+latexmath:[$Q_1$] and latexmath:[$Q_2$] are at timestamp
+latexmath:[$T_{Q_1} < T_{Q_2}$] and only latexmath:[$Q_1$] is empty,
+then executing events at timestamp latexmath:[$T_{Q_2}$] might produce
+causality errors because an event latexmath:[$e$] at timestamp
+latexmath:[$T_{Q_1} \leq T_e < T_{Q_2}$] might be received, as this does
+not violate the FIFO ordering of latexmath:[$Q_1$]. Then, blocking is a
+necessary (and sufficient) condition to avoid causality errors.
+
+[[conservative-deadlock]]
+.Deadlock in Conservative Synchronization
+image::conservative-deadlock.svg[Deadlock in Conservative Synchronization]
+
+Nevertheless, this approach is prone to deadlocks. Let us assume that a
+simulation model is realized according to the scheme in
+<<conservative-deadlock>>. latexmath:[$LP_1$] has a communication
+channel towards latexmath:[$LP_3$], which in turn has a communication
+channel towards latexmath:[$LP_2$]. Each of the three LPs have one
+additional communication channel. Since all three queues associated with
+the three channels are empty, we have a deadlock situation. It does not
+help the fact that each LP has one additional queue which stores
+messages incoming from other LPs in the simulation, given that the
+timestamps of the empty queues are lower than the others. The selection
+algorithm, therefore, selects the empty queues as the ones to be checked
+for incoming events.
+
+This deadlock situation can be avoided by relying on _null messages_.
+They are messages which are exchanged between LPs but do not carry any
+event to be processed. Rather, they are the ``promise'' that
+latexmath:[$LP_i$] will not send any event associated with a timestamp
+latexmath:[$T_{null} > T_{Q_i}$], where latexmath:[$Q_i$] is the queue
+where events sent by latexmath:[$LP_i$] are stored. This means that by
+using null messages, the system is capable of determining that it is
+impossible for latexmath:[$LP_i$] to receive any event latexmath:[$e_j$]
+with a timestamp latexmath:[$LVT_i \leq T_j < T_{null}$]. Any event
+latexmath:[$e_k$] belonging to a different queue, with a timestamp
+latexmath:[$LVT_i \leq T_k < T_{null}$] is therefore safe, and can be
+executed.
+
+More sophisticated techniques to avoid deadlock are presented in .
+Nevertheless, a central aspect necessary for these approaches to work is
+that the system must know what is the minimum amount of ST that can be
+between two consecutive events in an immediate future. This is known as
+_lookahead_ latexmath:[$L$], and if it can be correctly identified, then
+the latexmath:[$LP_i$] which has reached the (system-wide) minimum ST
+latexmath:[$LVT_i$] (i.e., the LP which has the smallest clock value
+among all the LPs in the system) can execute all the events associated
+with a timestamp in the interval latexmath:[$[LVT_i, LVT_i + L]$]. Any
+other latexmath:[$LP_j$] which has reached ST latexmath:[$LVT_j$] such
+that latexmath:[$LVT_i < LVT_j < LVT_i + L$] can execute all the events
+associated with timestamps in the interval
+latexmath:[$[LVT_j, LVT_i + L]$] as well. The rule of thumb is that the
+larger the value of latexmath:[$L$], the higher the probability that all
+the LPs have some safe-event pool from which to select the next event to
+be executed. Nevertheless, the correct lookahead value is necessarily
+coupled with the simulation model, and must be therefore explicitly
+specified by the simulation-model writer, a process which can be
+extremely burdensome.
+
+Additionally, if the lookahead value is too small (or even zero), the
+simulation might proceed too slowly, frustrating the goal of providing
+high-performance simulations by the usage of many computing resources.
+To this end, a proposal aiming at increasing the lookahead can be found
+in , where a part of the pending events chain is pre-computed, and at
+the end of the pre-computation the resulting state is checked to see
+whether it is still consistent or not. This is a technique that,
+although different in practice, is similar in spirit with optimistic
+synchronization, which will be discussed later.
+
+The conservative synchronization protocol provides several advantages:
+
+* it is _aggressiveless_: the simulation is carried on in such a way
+that an inconsistent simulation state is never reached. This is done
+exactly by ensuring that each simulation step does not cause any error
+condition;
+* it is _riskless_: results injected into the system always relate to a
+consistent portion of the simulation trajectory, therefore no
+``uncertain'' data is externalized to other components of the model;
+* it requires _minimal synchronization_ among various LPs: differently
+from what we will see in optimistic synchronization, ST always advances
+(i.e., it is never rewound). This ensures that detecting the global
+point in simulation at which all the LPs have progressed is a simple and
+non-costly operation.
+
+On the other hand, conservative synchronization is not able in the
+majority of contexts to fully exploit the parallelism provided by the
+underlying architecture. In fact, if we take any two events
+latexmath:[$e_1$] and latexmath:[$e_2$] in the simulation, the
+conservative synchronization scheme might force their serial execution
+independently of whether they really have a direct (or indirect)
+dependency.
+
+

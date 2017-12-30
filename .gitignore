@@ -1,0 +1,7 @@
+_build
+.asciidoctor
+chapters/images
+chapters/part1/images
+chapters/part2/images
+chapters/part3/images
+stem-*

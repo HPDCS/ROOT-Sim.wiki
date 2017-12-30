@@ -1,0 +1,112 @@
+==== Critique of Time Warp
+
+Overall, Time Warp has the advantage that the available computing resources
+are always fully exploited, because there is no WCT interval where no events
+are processed, differently from what happens with conservative synchronization.
+
+Nevertheless, given that the execution of the simulation model is not
+always carried on in forward mode, thrashing phenomena might arise, involving
+that most of the execution time is spent on an inconsistent simulation
+trajectory and the associated rollback operation. If the application contains a very limited
+amount of parallelism with respect to the total amount of available computing
+resources, a significant amount of rollback operations will take place.
+
+Nevertheless, empirical experience \cite{Fuj90b} shows that Time Warp's behaviour
+tends to stability in most cases. In fact, wrong trajectories are taken
+only when a _correct_ event is executed prematurely. Yet,
+since the scheduling approach involves the execution of the pending event associated
+with the minimum timestamp, it is
+unlikely that a wrong trajectory will proceed far in the ST future, allowing an
+early detection of the causal inconsistency. This means that error propagation
+is intrinsically constrained by Time Warp.
+
+Nevertheless, this is even more the case if the timestamp difference between consecutive
+events is slightly high. In the opposite case, when the difference is small,
+inconsistency detection can be delayed. Additionally, in case of zero-lookahead
+events, the effect can be dangerous in terms of memory consumption, as
+the GVT protocol might not be able to capture ST advancements, and therefore
+the fossil collection operation might not be executed timely.
+
+In fact, the biggest problem with Time Warp is the space-time tradeoff.
+Although memory is no longer the most critical concern nowadays, the
+execution of log/restore
+operations can seriously degrade performance. This can be effectively faced
+by relying on reverse computation, provided that the simulation model is
+suitable for the approach, i.e. it does not rely on many disruptive operations
+and the call graph does not involve the generation of complex
+`switch`/`case`s
+for the execution of reverse events.
+Nevertheless, in case the primary goal is efficient and fast simulations, Time
+Warp has been proven \cite{Car10a} to be much more effective with a large spectrum
+of simulation models.
+
+An additional problem, nevertheless, is intrinsically related to optimism.
+In fact, given that at the same WCT instant $t$ to different LPs might
+have reached different ST time instances, it is hard (or even impossible)
+to guarantee that global invariants (i.e., involving the union of more private
+simulation states $S_i$) are respected. In fact, this would cause the same
+simulation model---which is proven to be correct on a serial execution---to
+fail in the parallel run \cite{Nic97}. To explain this problem, which is
+often referred to as _risk_ in optimistic synchronization, we shall
+give an example.
+
+
+[[timewarp-risk]]
+.The _risk_ of Time Warp
+image::risk.svg[The Risk of Time Warp]
+
+
+Let us suppose that a particular simulation models is used to represent a system
+where one token is available, and various LPs periodically try to acquire this
+shared resource. In the model, as depicted in <<timewarp-risk>>, there
+is one special LP which manages the token (which we call the \textit{token manager})
+and three events are implemented. With one event, a LP asks the token
+manager whether the token is available. If it is, the manager ``locks'' the token
+for the requesting LP and replies with a ``yes'' message. Then, the requesting LP
+is notified that the token is available, and replies to the token manager that
+it has actually acquired it by sending an ``I have the token'' message. This
+protocol mimics a three-way handshake between two network entities, and in the
+sequential version consistency is ensured by the fact that the token is ``locked''
+whenever a request is received and it is actually available.
+
+Due to to asynchrony in the execution of PDES model, $LP_1$ at ST $T=10$ asks
+for the token, and since it is available it receives at ST $T = 11$ a positive reply.
+Then, the token manager receives an out-of-order request for the token from $LP_2$
+at ST $T = 5$. The token manager detects the inconsistency and performs a rollback
+operation, which entails sending the antimessage associated with the ``yes'' reply
+to $LP_1$. Then, according to the Time Warp protocol, the token manager executes the
+straggler event, and replies to $LP_2$ with a ``yes'' message. $LP_2$, then, replies
+with an ``I have the token'' message. Due to, e.g., network delays, $LP_1$ has not
+yet received the antimessage, when it sends in turn an ``I have the token'' message
+at ST $T = 12$. Since the token manager has no other events in the queue, it then
+processes this event. The global invariant that only one node in the system can
+have the token is then violated.
+
+Of course, this is a transient condition: The inconsistent part of the simulation
+trajectory is doomed, as $LP_1$ will eventually receive the antimessage,
+it will rollback, and during the operation the antimessage for event associated with
+timestamp $T = 12$ will be sent, causing the token manager to rollback as well.
+Time Warp, in fact, ensures \textit{eventual consistency}, but yet during an uncommitted
+part of the simulation trajectory an invariant was violated.
+This can be dangerous if the simulation model is not designed to handle this possible
+condition. In fact, the model programmer knows that the (sequential) version is always
+correct, as she believes that ``locking'' the token is a sufficient correctness condition.
+The concern regards the fact that, since invariants are \textit{transparently violated}
+(i.e., if the programmer is not aware of the way Time Warp parallelizes its code, she
+does not know that such a situation could arise), many nasty things could happen, like:
+
+* arrays could be indexed out of bounds, causing a segmentation fault;
+* recursive calls might ``skip'' the base case;
+* an infinite loop could be entered, preventing the simulation kernel to
+  re-take control;
+* commit numerical errors (divide by zero, under-\slash over-flow, ...);
+* delete objects from an empty data structure, or look for an object
+  which is not present;
+* any error involving pointers.
+
+Although these problems are not insurmountable, in some scenarios the simulation
+kernel must have hardware supports to handle them--like in the case of infinite
+loops, where a hardware-timer interrupt must be handled in order to implement
+simulation model's pre-emption--or particular hardware error condition must be
+explicitly handled--like the floating point exception arising from a divide-by-zero
+error--making it difficult to distinguish a real error from an optimism-induced one.

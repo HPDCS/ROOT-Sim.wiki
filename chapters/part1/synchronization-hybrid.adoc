@@ -1,0 +1,58 @@
+=== Hybrid Synchronization
+
+As shown by the discussion, both conservative and optimistic
+synchronization schemes can provide the simulation model writer with
+several advantages or disadvantages, depending on the actual model’s
+logic. Although Time Warp has been proven very efficient in a large
+range of applications, it can suffer from thrashing phenomena in case
+of, e.g., the presence of many zero-lookahead events.
+
+To this end, several approaches have been proposed in literature, a
+couple of the most representative ones are here discussed. The proposal
+in , discusses an approach aiming at combining both synchronization
+techniques, called _Local Time Warp_ (LTW). This approach is
+specifically targeted at simulation models entailing a large number
+(i.e., thousands) of LPs, and is realized by introducing the optimistic
+protocol within the conservative one.
+
+Whenever an unsafe event is detected, rather than stopping the
+simulation’s execution, it is executed optimistically. Two different
+optimistic executions can be supported:
+
+1.  _Limited aggressiveness_: events are executed optimistically only
+locally, i.e. if a portion of the simulation trajectory is found to be
+inconsistent, it is sufficient to restore the (local) simulation state,
+without the need for any antimessage to be sent;
+2.  _Unlimited aggressiveness_: execution is more biased to the
+traditional optimistic synchronization protocol, so that cascading
+rollbacks might arise, but the optimism is limited so that they only
+involve a limited number of LPs.
+
+The latter strategy is realized by defining a _temporal window_ which
+identifies an upper bound in the ST of events that can be optimistically
+executed. In this way, the simulation trajectory which might be detected
+as inconsistent does not evolves indefinitely, and therefore undoing it
+will not result in an unbounded execution cost.
+
+Of course, having a too small temporal window might result in a
+pointless usage of optimistic synchronization, as the performance gain
+might not justify the more complex synchronization protocol. To this
+end, probabilistic estimates or machine-learning approaches can be used,
+in order to fine tune the length of the window, as it has been proposed,
+e.g., in .
+
+On the other hand, the work in proposes a technique called _Elastic
+Time_ which tries to limit the _aggressivity_ property of optimistic
+synchronization. In particular, the proposal notes that whenever a LP
+has reached a LVT value which is ``too far'' from the minimum LVT in the
+system, then the probability of rollback of that LP is likely going to
+increase.
+
+Therefore, that particular LP is ``pulled backwards'', as constrained by
+an elastic, towards the minimum LVT value. This technique, called
+_throttling_, essentially relies on giving more importance (i.e., a
+higher scheduling probability) to those LPs which are ``closer'' to the
+minimum LVT in the system. This simple approach implements a _Near
+Perfect State Information_ system, i.e. a situation where all the LPs
+are not ``too far'' from the minimum, although there is not the
+requirement for a significant synchronization effort.
