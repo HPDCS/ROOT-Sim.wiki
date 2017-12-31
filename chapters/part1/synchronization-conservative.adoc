@@ -29,7 +29,7 @@ necessary (and sufficient) condition to avoid causality errors.
 
 [[conservative-deadlock]]
 .Deadlock in Conservative Synchronization
-image::images/conservative-deadlock.svg[Deadlock in Conservative Synchronization]
+image::images/conservative-deadlock.png[Deadlock in Conservative Synchronization]
 
 Nevertheless, this approach is prone to deadlocks. Let us assume that a
 simulation model is realized according to the scheme in

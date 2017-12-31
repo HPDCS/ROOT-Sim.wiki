@@ -53,7 +53,7 @@ give an example.
 
 [[timewarp-risk]]
 .The _risk_ of Time Warp
-image::images/risk.svg[The Risk of Time Warp]
+image::images/risk.png[The Risk of Time Warp]
 
 
 Let us suppose that a particular simulation models is used to represent a system

@@ -12,26 +12,31 @@ PDF =  --backend=pdf --require=asciidoctor-pdf -a pdf-fontsdir=_resources/fonts
 EPUB = --backend=epub3 --require=asciidoctor-epub3
 KINDLE = ${EPUB} -a ebook-format=kf8
 
+.PHONY: images
+
 # Public targets
 
 all: pdf compressed_pdf epub kindle
 
 manpage: _build/book.1
 
-html: _build/book.html
+html: _build/book.html images
 
-raw_html: _build/raw_book.html
+raw_html: _build/raw_book.html images
 
-pdf: _build/book.pdf
+pdf: _build/book.pdf images
 
-compressed_pdf: _build/compressed_book.pdf
+compressed_pdf: _build/compressed_book.pdf images
 
-epub: _build/book.epub
+epub: _build/book.epub images
 
-kindle: _build/book.mobi
+kindle: _build/book.mobi images
+
+images:
+	./images.sh
 
 stats:
-	wc -w chapters/*.adoc
+	@wc -l $(find chapters \( -name "*.adoc" -o -name "*.asciidoc" \) )
 
 clean:
 	if [ -d ".adociidoctor" ]; \
@@ -40,6 +45,7 @@ clean:
 	if [ -d "${DIR}" ]; \
 		then rm -r ${DIR}; \
 	fi; \
+	find . -type f -name "stem-*" -exec unlink {} \;
 
 # Private targets
 

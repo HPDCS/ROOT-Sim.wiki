@@ -11,7 +11,7 @@ simulation trajectory), and simulation states.
 
 [[timewarp-new]]
 .Reference Architecture for Optimistic Simulation Systems
-image::images/timewarp-new.svg[Reference Architecture for Optimistic Simulation Systems]
+image::images/timewarp-new.png[Reference Architecture for Optimistic Simulation Systems]
 
 In <<timewarp-new>> we show the essential building blocks for a
 reference architecture supporting the optimistic synchronization

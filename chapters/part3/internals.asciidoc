@@ -23,7 +23,7 @@ The organization of the ROOT-Sim library is shown in <<RS-Arch>>.
 
 [[RS-Arch]]
 .ROOT-Sim Architecture
-image::images/architettura-ROOTSim.svg[ROOT-Sim Architecture]
+image::images/architettura-ROOTSim.png[ROOT-Sim Architecture]
 
 A programmer who wants to exploit ROOT-Sim to achieve a
 distributed/parallel simulation only needs to implement the Simulation

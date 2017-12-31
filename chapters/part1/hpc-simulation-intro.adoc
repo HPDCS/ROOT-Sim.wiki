@@ -115,7 +115,7 @@ for Moore’s law.
 
 [[img-moore]]
 .CPU Specifications Trend
-image::images/moore.svg[CPU Specification Trend]
+image::images/moore.png[CPU Specification Trend]
 
 
 In <<img-moore>> we see the trend of off-the-shelf processing units
@@ -154,7 +154,7 @@ scenario is shown in <<expected-scale-up>>.
 
 [[expected-scale-up]]
 .Expected Scale Up
-image::images/speedup-1.svg[Expected Scale Up]
+image::images/speedup-1.png[Expected Scale Up]
 
 Unfortunately, this is not the real scale up: To ensure correctness of
 the result, a program cannot freely execute any instruction in parallel.
@@ -170,7 +170,7 @@ locking operations to produce consistent results.
 
 [[real-scale-up]]
 .Actual Scale Up
-image::images/speedup-2.svg[Actual Scale Up]
+image::images/speedup-2.png[Actual Scale Up]
 
 There is a (theoretical) maximum speedup that a program being
 parallelized can reach. This is stated by _Amdahl’s Law_ : Every program
@@ -187,7 +187,7 @@ S_{max} = \frac{1}{(1 - P) + \frac{P}{S}}
 
 [[amdhal-law]]
 .Amdahl's Law
-image::images/amdahl.svg[Amdahl's Law]
+image::images/amdahl.png[Amdahl's Law]
 
 Usually, factor latexmath:[$S$] is lower than the number of available
 processing units which can concurrently run the program, because of

@@ -37,7 +37,7 @@ will not result in an unbounded execution cost.
 Of course, having a too small temporal window might result in a
 pointless usage of optimistic synchronization, as the performance gain
 might not justify the more complex synchronization protocol. To this
-end, probabilistic estimates or machine-learning approaches can be used,
+end, probabilistic estimates or machine-learning approaches can be used
 in order to fine tune the length of the window, as it has been proposed,
 e.g., in .
 
