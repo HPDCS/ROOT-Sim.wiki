@@ -21,5 +21,5 @@
   * [Preëmptive Execution](timestretch)
   * [Cross-State Dependencies](ecs)
   * [Sequential Simulation](sequential)
-* [Coding Guidelines](coding-guidelines)
+* [Contributing](contributing)
 * [Publications](Publications)
