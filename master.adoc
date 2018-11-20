@@ -9,7 +9,7 @@
 :creator: Alessandro Pellegrini
 :keywords: ROOT-Sim, Programming Model, Internals, Simulation, PDES, DEVS
 :front-cover-image: images/cover.png
-:title-logo-image: image:logo.svg[Logo,100,100]
+:title-logo-image: image:images/logo.svg[Logo,100,100]
 :lang: en
 :toc: left
 :toclevels: 2
@@ -109,10 +109,10 @@ This is the introduction to the first part of our mud-encrusted journey.
 --
 ifndef::backend-epub3[:leveloffset: +1]
 
-include::chapters/part2/installation.asciidoc[]
-include::chapters/part2/usage.asciidoc[]
-include::chapters/part2/sample-model.asciidoc[]
-include::chapters/part2/libraries.asciidoc[]
+include::chapters/part2/installation.md[]
+include::chapters/part2/usage.md[]
+include::chapters/part2/sample-model.md[]
+include::chapters/part2/libraries.md[]
 
 ifndef::backend-epub3[:leveloffset: -1]
 
@@ -125,22 +125,24 @@ This is the introduction to the first part of our mud-encrusted journey.
 
 ifndef::backend-epub3[:leveloffset: +1]
 
-include::chapters/part3/internals.asciidoc[]
-include::chapters/part3/main-loop.asciidoc[]
-include::chapters/part3/core-types.asciidoc[]
-include::chapters/part3/rootsim-cc.asciidoc[]
-include::chapters/part3/lps.asciidoc[]
-include::chapters/part3/mm.asciidoc[]
-include::chapters/part3/scheduler.asciidoc[]
-include::chapters/part3/state-mgmt.asciidoc[]
-include::chapters/part3/message-passing.asciidoc[]
-include::chapters/part3/gvt.asciidoc[]
-include::chapters/part3/load-sharing.asciidoc[]
-include::chapters/part3/user-lib.asciidoc[]
-include::chapters/part3/timestretch.asciidoc[]
-include::chapters/part3/ecs.asciidoc[]
-include::chapters/part3/sequential.asciidoc[]
-include::chapters/part3/coding-guidelines.asciidoc[]
+include::chapters/part3/internals.md[]
+include::chapters/part3/main-loop.md[]
+include::chapters/part3/core-types.md[]
+include::chapters/part3/rootsim-cc.md[]
+include::chapters/part3/lps.md[]
+include::chapters/part3/mm.md[]
+include::chapters/part3/scheduler.md[]
+include::chapters/part3/state-mgmt.md[]
+include::chapters/part3/message-passing.md[]
+include::chapters/part3/gvt.md[]
+include::chapters/part3/load-sharing.md[]
+include::chapters/part3/statistics.md[]
+include::chapters/part3/user-lib.md[]
+include::chapters/part3/timestretch.md[]
+include::chapters/part3/kernel.md[]
+include::chapters/part3/ecs.md[]
+include::chapters/part3/sequential.md[]
+include::chapters/part3/coding-guidelines.md[]
 
 ifndef::backend-epub3[:leveloffset: -1]
 

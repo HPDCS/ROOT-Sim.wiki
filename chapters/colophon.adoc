@@ -3,7 +3,7 @@
 
 The Asciidoctor Press, Ceres and Denver
 
-(C) 2013 by The Asciidoctor Press
+(C) 2018 by The Asciidoctor Press
 
 Published in the Milky Way Galaxy
 

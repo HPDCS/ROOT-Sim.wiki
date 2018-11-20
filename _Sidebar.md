@@ -1,9 +1,10 @@
 * [Optimistic Synchronization](synchronization-optimistic)
+
 * Usage
   * [Installation](installation)
-  * [User Libraries](libraries)
-  * [Sample Model](sample-model)
   * [How To Run](usage)
+  * [Sample Model](sample-model)
+  * [User Libraries](libraries)
 * [Internals](internals)
   * [Main Loop](main-loop)
   * [Core Types](core-types)
@@ -16,6 +17,7 @@
   * [Global Virtual Time](gvt)
   * [Load Sharing](load-sharing)
   * [User Libraries](user-lib)
+  * [Kernel Modules](kernel)
   * [Preëmptive Execution](timestretch)
   * [Cross-State Dependencies](ecs)
   * [Sequential Simulation](sequential)
