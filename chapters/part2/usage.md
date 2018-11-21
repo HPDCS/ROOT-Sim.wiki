@@ -84,3 +84,50 @@ This tells the MPI runtime installed on the machine and used to compile ROOT-Sim
 
 Any option which is legal for MPI can be passed to `mpiexec`.
 
+## Debugging the core
+
+If you want to debug the core library, you can use `gdb` attaching to any model compiled against ROOT-Sim. Please note that you must configure ROOT-Sim passing to `configure` the `--enable-debug` flag, which disables optimizations and generates debug symbols.
+
+Debugging on a single node, therefore, can be done with the following command:
+
+```
+gdb --args ./model --np 2 --nprc 2
+```
+
+setting the number of worker threads (`--np`) and the number of LPs (`--nprc`) to any suitable value.
+
+If you need to debug distributed runs, possibly to find out problems in distributed algorithms, this is a bit trickier. The problem is that you cannot simply run `gdb` on `mpiexec`, as you would debug `mpiexec` rather than the model. Therefore, these are the common steps for debugging the distributed version:
+
+* launch the model
+* get the pid of the model (e.g., by running `pidof model` in a shell) on each node where there is an instance of the distributed deploy running
+* launch `gdb` on each node where there is an instance of the distributed deploy running
+* attach to the process using `attach PID`
+* look at all debugger instances to see what's going on.
+
+The problem here is that doing all these steps takes time, and the likelihood that you miss the bug is almost 100%. ROOT-Sim, when compiled using `--enable-debug` at configure time, looks for the presence of the environment variable `WGDB` (wait for gdb). If this variable is set, it enters an infinite loop right after having entered `main()`, giving you the time to debug everything that is going on since the simulation startup. Additionally, this global variable prints on screen the PID of the process, to speedup the process of attaching with the debugger.Therefore, to debug the distributed version of the simulation model, you can launch it as:
+
+```
+WGDB=1 mpiexec -n 2 ./model --np 2 --nprc 4
+```
+
+Please note that when you attach to the PIDs in `gdb`, they are spinning in an infinite loop implemented like this:
+
+```c
+if((getenv("WGDB")) != NULL && *(getenv("WGDB")) == '1') {
+    ...
+    while (i == __wait) {
+        sleep(5);
+    }
+}
+```
+
+Therefore, there is a high likelyhood that you will attach the debugger when it is running the `sleep()` function.
+
+To continue the execution, you have to issue the following commands in `gdb`:
+```
+(gdb) up
+(gdb) set var __wait = 1
+(gdb) continue
+```
+
+You might need to issue more than one `up` function, until you reach the `main` function.
