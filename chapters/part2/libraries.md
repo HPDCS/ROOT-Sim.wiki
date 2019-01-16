@@ -79,9 +79,97 @@ The signature of this function is:
 
 It returns a random sample from a Zipf distribution.
 
-## Agent-Based Modeling Library
-
 ## Topology Library
+
+High level description of topology library, init details, 
+enum meanings etc etc TODO
+
+### `RegionsCount()`
+
+The signature of this function is:
+
+`RegionsCount(void)`
+
+It returns the number of regions which are part of the instantiated topology.
+You can identify an LP as a region at runtime if its id is lower than this value.
+This value will be always equal or lower than n_prc_tot.
+
+### `NeighboursCount()`
+
+The signature of this function is:
+
+`NeighboursCount(unsigned int region_id)`
+
+It returns the number of valid neighbours of the LP with id `region_id` in the instantiated topology. This only returns the number of geometrically viable regions, e.g. it doesn't distinguish obstacles from non obstacles regions.
+
+### `DirectionsCount()`
+
+The signature of this function is:
+
+`DirectionsCount(void)`
+
+It returns the number of valid directions in the instantiated topology.
+This value coincides with the maximum number of neighbours a region can possibly have in the current topology (e.g. `DirectionsCount() = 4` in a square topology).
+
+### `GetReceiver()`
+
+The signature of this function is:
+
+`GetReceiver(unsigned int from, direction_t direction, bool reachable)`
+
+It returns the LP id of the neighbour you would reach going from region `from` along direction `direction`. The flag `reachable` is set if you only want the id of a LP considered reachable.
+In case the function isn't able to deliver a correct id it returns `DIRECTION_INVALID`.
+
+### `FindReceiver()`
+
+The signature of this function is:
+
+`FindReceiver(void)`
+
+It returns the id of an LP selected between the neighbours of the LP it is called in. The selection logic works as follows:
+- if the current topology type is `TOPOLOGY_OBSTACLES`, a non obstacle neighbours is uniformly sampled. If there's no suitable neighbours we return the current lp id
+- if the current topology type is `TOPOLOGY_PROBABILITIES`, an LP is selected with a probability proportional with the weight of the topology edge from the current LP
+- an error is thrown if you try to use this function in a topology with type `TOPOLOGY_COSTS` since this operation would have little sense.
+   
+### `FindReceiverToward()`
+
+The signature of this function is:
+
+`FindReceiverToward(unsigned int to)`
+
+It returns the id of the next LP you have to visit in order to reach the LP with id `to` with the smallest possible incurred cost. In case there's no possible route `DIRECTION_INVALID` is returned.
+The cost is calculated as follows:
+- in a topology having type `TOPOLOGY_OBSTACLES`, the cost is simply the number of hops needed to reach a certain destination
+- in a topology having type `TOPOLOGY_COSTS`, the cost is the sum of the weights of the edges traversed in the path needed to reach the destination
+- the notion of cost has little sense in a `TOPOLOGY_PROBABILITIES` type topology so an error is thrown if you try to use this function for this purpose.
+   
+### `ComputeMinTour()`
+
+The signature of this function is:
+
+`ComputeMinTour(unsigned int source, unsigned int dest, unsigned int result[RegionsCount()])`
+
+It computes the minimum cost directed path from region `source` to region `dest`.
+You have to pass in `result` a pointer to a memory location with enough space to store `RegionsCount()` LP id (clearly RegionsCount() is the maximum possible minimum path length).
+The returned value is the cost incurred in the path traversal or -1 if it isn't possible to find a path at all.
+
+### `SetValueTopology()`
+
+The signature of this function is:
+
+`SetValueTopology(unsigned int from, unsigned int to, double value)`
+
+TODO
+
+### `GetValueTopology()`
+
+The signature of this function is:
+
+`GettValueTopology(unsigned int from, unsigned int to)`
+
+TODO
+
+## Agent-Based Modeling Library
 
 ## JSON Parsing Library
 
