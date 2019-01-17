@@ -81,8 +81,16 @@ It returns a random sample from a Zipf distribution.
 
 ## Topology Library
 
-High level description of topology library, init details, 
-enum meanings etc etc TODO
+Many simulation models rely on a representation of the physical space. ROOT-Sim offers a library which you can use to instantiate discretized topologies with little effort. To enable the library it is sufficient to declare a `struct _topology_settings_t` variable in your model which has the following members: TODO
+
+    struct _topology_settings_t{
+        const char * const topology_path;
+        const enum _topology_type_t type;
+        const enum _topology_geometry_t default_geometry;
+        const unsigned out_of_topology;
+        const bool write_enabled;
+    }
+
 
 ### `RegionsCount()`
 
@@ -127,8 +135,8 @@ The signature of this function is:
 `FindReceiver(void)`
 
 It returns the id of an LP selected between the neighbours of the LP it is called in. The selection logic works as follows:
-- if the current topology type is `TOPOLOGY_OBSTACLES`, a non obstacle neighbours is uniformly sampled. If there's no suitable neighbours we return the current lp id
-- if the current topology type is `TOPOLOGY_PROBABILITIES`, an LP is selected with a probability proportional with the weight of the topology edge from the current LP
+- if the current topology type is `TOPOLOGY_OBSTACLES`, a non obstacle neighbour is uniformly sampled. If there's no suitable neighbours we return the current lp id
+- if the current topology type is `TOPOLOGY_PROBABILITIES`, an LP is selected with a probability proportional with the weight of the outgoing topology edge from the current LP
 - an error is thrown if you try to use this function in a topology with type `TOPOLOGY_COSTS` since this operation would have little sense.
    
 ### `FindReceiverToward()`
@@ -150,8 +158,9 @@ The signature of this function is:
 `ComputeMinTour(unsigned int source, unsigned int dest, unsigned int result[RegionsCount()])`
 
 It computes the minimum cost directed path from region `source` to region `dest`.
-You have to pass in `result` a pointer to a memory location with enough space to store `RegionsCount()` LP id (clearly RegionsCount() is the maximum possible minimum path length).
+You have to pass in `result` a pointer to a memory location with enough space to store `RegionsCount()` LP id (clearly  it's the longest possible minimum cost path).
 The returned value is the cost incurred in the path traversal or -1 if it isn't possible to find a path at all.
+TODO further details
 
 ### `SetValueTopology()`
 
@@ -181,6 +190,14 @@ The signature of this function is:
 
 It returns the id of a newly instantiated agent with additional `user_data_size` bytes where you can carry around your data.
 
+### `DataAgent()`
+
+The signature of this function is:
+
+`DataAgent(agent_t agent)`
+
+It returns a pointer to the user-editable memory area of the agent `agent`.
+
 ### `KillAgent()`
 
 The signature of this function is:
@@ -205,29 +222,13 @@ The signature of this function is:
 
 TODO
 
-### `DataAgent()`
-
-The signature of this function is:
-
-`DataAgent(agent_t agent)`
-
-It returns a pointer to the user-editable memory area of the agent `agent`.
-
 ### `ScheduleNewLeaveEvent()`
 
 The signature of this function is:
 
 `ScheduleNewLeaveEvent(simtime_t time, unsigned int event_type, agent_t agent)`
 
-This schedules a leave event at the logical time `time` for the agent `agent` with code `event_type`. That will be the last event the agent can witness before moving to another region. TODO
-
-### `GetNeighbourInfo()`
-
-The signature of this function is:
-
-`GetNeighbourInfo(direction_t i, unsigned int *region_id, void **data_p)`
-
-TODO
+It schedules a leave event at the logical time `time` for the agent `agent` with code `event_type`. That will be the last event the agent can witness before moving to another region. TODO
 
 ### `TrackNeighbourInfo()`
 
@@ -235,7 +236,15 @@ The signature of this function is:
 
 `TrackNeighbourInfo(void *neighbour_data)`
 
-TODO
+It sets the pointer to the data you want to publish to the neighbouring regions. Once set, ROOT-Sim runtime transparently will keep updated the published data with the neighbours. 
+
+### `GetNeighbourInfo()`
+
+The signature of this function is:
+
+`GetNeighbourInfo(direction_t i, unsigned int *region_id, void **data_p)`
+
+It retrieves the data published by the neighbouring region you would reach going from the current LP along direction `i`. `region_id` must point to a variable which will be set to the LP id of the retrieved neighbour, `data_p` must point to a pointer variable which will point to the requested data. In case of success `0` is returned otherwise there's no neighbour along the requested direction which published his data and `-1` is returned.
 
 ### `CountVisits()`
 
