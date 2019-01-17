@@ -171,5 +171,135 @@ TODO
 
 ## Agent-Based Modeling Library
 
+High level description of ABM library, init details TODO
+
+### `SpawnAgent()`
+
+The signature of this function is:
+
+`SpawnAgent(unsigned user_data_size)`
+
+It returns the id of a newly instantiated agent with additional `user_data_size` bytes where you can carry around your data.
+
+### `KillAgent()`
+
+The signature of this function is:
+
+`KillAgent(agent_t agent)`
+
+It destroys the agent `agent`. Once killed, an agent disappears from the region.
+
+### `CountAgents()`
+
+The signature of this function is:
+
+`CountAgents(void)`
+
+It returns the number of agents in the current region.
+
+### `IterAgents()`
+
+The signature of this function is:
+
+`IterAgents(agent_t *agent_p)`
+
+TODO
+
+### `DataAgent()`
+
+The signature of this function is:
+
+`DataAgent(agent_t agent)`
+
+It returns a pointer to the user-editable memory area of the agent `agent`.
+
+### `ScheduleNewLeaveEvent()`
+
+The signature of this function is:
+
+`ScheduleNewLeaveEvent(simtime_t time, unsigned int event_type, agent_t agent)`
+
+This schedules a leave event at the logical time `time` for the agent `agent` with code `event_type`. That will be the last event the agent can witness before moving to another region. TODO
+
+### `GetNeighbourInfo()`
+
+The signature of this function is:
+
+`GetNeighbourInfo(direction_t i, unsigned int *region_id, void **data_p)`
+
+TODO
+
+### `TrackNeighbourInfo()`
+
+The signature of this function is:
+
+`TrackNeighbourInfo(void *neighbour_data)`
+
+TODO
+
+### `CountVisits()`
+
+The signature of this function is:
+
+`CountVisits(const agent_t agent)`
+
+It returns the number of visits scheduled in the future for the agent `agent`.
+
+### `GetVisit()`
+
+The signature of this function is:
+
+`GetVisit(const agent_t agent, unsigned *region_p, unsigned *event_type_p, unsigned i)`
+
+TODO
+
+### `SetVisit()`
+
+The signature of this function is:
+
+`SetVisit(const agent_t agent, unsigned *region_p, unsigned *event_type_p, unsigned i)`
+
+TODO
+
+### `EnqueueVisit()`
+
+The signature of this function is:
+
+`EnqueueVisit(agent_t agent, unsigned region, unsigned event_type)`
+
+TODO
+
+### `AddVisit()`
+
+The signature of this function is:
+
+`AddVisit(agent_t agent, unsigned region, unsigned event_type, unsigned i)`
+
+TODO
+
+### `RemoveVisit()`
+
+The signature of this function is:
+
+`RemoveVisit(agent_t agent, unsigned i)`
+
+TODO
+
+### `CountPastVisits()`
+
+The signature of this function is:
+
+`CountPastVisits(const agent_t agent)`
+
+It returns the number of visits already completed by the agent `agent` in the past.
+
+### `GetPastVisit()`
+
+The signature of this function is:
+
+`GetPastVisit(const agent_t agent, unsigned *region_p, unsigned *event_type_p, simtime_t *time_p, unsigned i)`
+
+TODO
+
 ## JSON Parsing Library
 
